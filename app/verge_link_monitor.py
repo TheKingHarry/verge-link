@@ -179,7 +179,8 @@ class App(tk.Tk):
                 items = [(d.name or "Unnamed device", d.address) for d in found]
                 self.after(0, lambda: self._scan_done(items))
             except Exception as exc:
-                self.after(0, lambda: self._scan_failed(str(exc)))
+                msg = str(exc)
+                self.after(0, lambda: self._scan_failed(msg))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -209,9 +210,9 @@ class App(tk.Tk):
         def worker():
             try:
                 ok = asyncio.run(connect())
-                msg = f"Connected to {name}." if ok else f"Could not connect to {name}."
+                msg = f"Reached {name}. Camera setup is not built yet." if ok else f"Could not reach {name}."
             except Exception as exc:
-                msg = f"Pairing failed: {exc}"
+                msg = f"Connection failed: {exc}"
             self.after(0, lambda: (self._set_status(msg), self.pair_btn.configure(state="normal")))
 
         threading.Thread(target=worker, daemon=True).start()
