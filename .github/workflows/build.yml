@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyinstaller bleak
-      - run: pyinstaller --onefile --windowed --name VergeLinkMonitor app/verge_link_monitor.py
+      - run: pyinstaller --onefile --windowed --icon app/icon/verge_link.ico --name VergeLinkMonitor app/verge_link_monitor.py
       - name: Publish Windows exe to latest release
         uses: softprops/action-gh-release@v2
         with:
@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyinstaller bleak
-      - run: pyinstaller --windowed --name VergeLinkMonitor app/verge_link_monitor.py
+      - run: pyinstaller --windowed --icon app/icon/verge_link.icns --name VergeLinkMonitor app/verge_link_monitor.py
       - run: cd dist && zip -qr VergeLinkMonitor-Mac.zip VergeLinkMonitor.app
       - name: Publish Mac app to latest release
         uses: softprops/action-gh-release@v2
