@@ -6,6 +6,12 @@ to show what the monitoring app would look like.
 import tkinter as tk
 from tkinter import ttk
 
+try:
+    import ctypes
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)
+except Exception:
+    pass
+
 SAMPLE_PODS = [
     {"id": "P1", "site": "Verge near Reserve A", "status": "Sample: OK", "water": "Sample: 60%", "sightings": 0},
     {"id": "P2", "site": "Driveway crossing", "status": "Sample: Check", "water": "Sample: 35%", "sightings": 1},
@@ -40,7 +46,7 @@ class App(tk.Tk):
         cols = ("id", "site", "status", "water", "sightings")
         tree = ttk.Treeview(pods, columns=cols, show="headings", height=8)
         headers = {"id": "Pod", "site": "Location", "status": "Status",
-                   "water": "Water left", "sightings": "Sightings"}
+                   "water": "Water left", "sightings": "Sightings (sample)"}
         for c in cols:
             tree.heading(c, text=headers[c])
             tree.column(c, width=130 if c == "site" else 110, anchor="w")
