@@ -221,6 +221,8 @@ class App(tk.Tk):
         outer.pack(fill="both", expand=True, pady=16)
         tk.Label(inner, text="Add a camera over Bluetooth", bg=CARD, fg=DK,
                  font=(FONT, 13, "bold"), anchor="w").pack(fill="x")
+        tk.Label(inner, text="Camera setup is not built yet. Scanning only finds nearby devices.", bg=CARD,
+                 fg=WARN, font=(FONT, 9, "bold"), anchor="w").pack(fill="x", pady=(2, 0))
         steps = ("1.  Turn the camera on and put it in pairing mode.\n"
                  "2.  Press Scan. Nearby devices appear below.\n"
                  "3.  Select your camera and press Pair.")
