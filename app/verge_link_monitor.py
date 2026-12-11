@@ -5,6 +5,9 @@ The Bluetooth camera pairing scans for nearby devices with the bleak library.
 Pairing a real camera depends on its firmware, which is not yet set up.
 """
 import asyncio
+import ctypes
+import os
+import sys
 import threading
 import tkinter as tk
 from tkinter import ttk
@@ -37,10 +40,37 @@ SAMPLE_PODS = [
 ]
 
 
+def _icon_path():
+    """Find the logo .ico both in a built exe (PyInstaller unpacks to _MEIPASS) and when run from source."""
+    base = getattr(sys, "_MEIPASS", None)
+    candidates = []
+    if base:
+        candidates.append(os.path.join(base, "verge_link.ico"))
+    candidates.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon", "verge_link.ico"))
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return None
+
+
+def _set_taskbar_identity():
+    """Windows groups the window under its own app id, so the taskbar shows our logo, not Python's."""
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TripleT.VergeLink.Monitor")
+    except Exception:
+        pass
+
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("VergeLink Monitor")
+        icon = _icon_path()
+        if icon:
+            try:
+                self.iconbitmap(icon)
+            except tk.TclError:
+                pass
         self.geometry("760x480")
         self.minsize(640, 420)
         self.configure(bg=BG)
@@ -219,4 +249,5 @@ class App(tk.Tk):
 
 
 if __name__ == "__main__":
+    _set_taskbar_identity()
     App().mainloop()
