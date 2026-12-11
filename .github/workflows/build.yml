@@ -1,4 +1,4 @@
-name: Build Windows exe
+name: Build downloads
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,13 +15,25 @@ jobs:
           python-version: "3.12"
       - run: pip install pyinstaller bleak
       - run: pyinstaller --onefile --windowed --name VergeLinkMonitor app/verge_link_monitor.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: VergeLinkMonitor
-          path: dist/VergeLinkMonitor.exe
-      - name: Publish to latest release
+      - name: Publish Windows exe to latest release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest download
+          name: Latest downloads
           files: dist/VergeLinkMonitor.exe
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller bleak
+      - run: pyinstaller --windowed --name VergeLinkMonitor app/verge_link_monitor.py
+      - run: cd dist && zip -qr VergeLinkMonitor-Mac.zip VergeLinkMonitor.app
+      - name: Publish Mac app to latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest downloads
+          files: dist/VergeLinkMonitor-Mac.zip
