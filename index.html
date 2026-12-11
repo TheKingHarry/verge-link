@@ -26,7 +26,7 @@
   @keyframes rise { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes fade { to { opacity:1; } }
   /* Scroll story */
-  .panel { min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:60px 8vw; }
+  .panel { min-height:80vh; display:flex; flex-direction:column; justify-content:center; padding:60px 8vw; }
   .panel h2 { font-size:clamp(32px,6vw,64px); margin:0 0 16px; color:var(--dk); line-height:1.05; }
   .panel p { font-size:clamp(16px,2vw,20px); line-height:1.6; max-width:680px; }
   .reveal { opacity:0; transform:translateY(40px); transition:opacity .9s ease, transform .9s ease; }
@@ -54,6 +54,13 @@
     *, *::before, *::after { animation:none !important; transition:none !important; }
     .reveal { opacity:1; transform:none; }
   }
+  .chapter { font-size:13px; letter-spacing:2px; color:var(--mid); margin:0 0 10px; }
+  .dark .chapter { color:var(--lime); }
+  .shot { margin:22px 0; background:#fff; border-radius:14px; padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .shot img { display:block; width:100%; height:auto; border-radius:8px; }
+  .shot figcaption { font-size:13px; color:var(--mid); margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .grid2 .shot { margin:10px 0; }
   .tabbody h2 { font-size:26px; color:var(--dk); }
   footer { text-align:center; font-size:13px; color:var(--mid); padding:30px; }
 </style>
@@ -81,37 +88,69 @@
 <!-- STORY: scroll animation -->
 <div class="view on" id="story">
   <section class="panel" data-s="problem">
-    <h2 class="reveal">The problem</h2>
-    <p class="reveal">Two reserves in Perth are split by roads and verges, so animals find it hard to move between them.</p>
+    <p class="chapter reveal">01 - THE PROBLEM</p>
+    <h2 class="reveal">Animals get stuck between reserves</h2>
+    <p class="reveal">Two reserves in Perth are split by roads and verges. Animals that want to move between them have to cross hard surfaces, which is risky and often impossible.</p>
+    <p class="reveal">We asked people around us about this. Most knew a reserve nearby, and most said roads are hard to cross.</p>
     <div class="stats reveal">
       <div class="stat"><b>21 / 30</b>know a reserve nearby</div>
       <div class="stat"><b>22 / 30</b>say roads are hard to cross</div>
       <div class="stat"><b>26 / 30</b>support adding pods</div>
+      <div class="stat"><b>21 / 30</b>would host a pod</div>
     </div>
   </section>
 
   <section class="panel dark" data-s="solution">
-    <h2 class="reveal">Our solution: VergeLink</h2>
-    <p class="reveal">A chain of 3D-printed pods along the verge that joins the two reserves. Each pod is a small habitat with cover, water and plants.</p>
+    <p class="chapter reveal">02 - OUR SOLUTION</p>
+    <h2 class="reveal">VergeLink: a chain of pods</h2>
+    <p class="reveal">VergeLink is a chain of 3D-printed pods that run along the verge and join the two reserves. Each pod is a small habitat with cover, water and plants, so animals have somewhere to stop on the way.</p>
+    <figure class="shot reveal"><img src="img/solution_angled.png" alt="Angled render of the VergeLink chain joining two reserves"><figcaption>The chain, rendered from our V4 files</figcaption></figure>
     <div class="steps reveal">
-      <div class="step"><b>1 Map</b>Canopy maps show the gap</div>
-      <div class="step"><b>2 Plant</b>Residents and schools add pods</div>
-      <div class="step"><b>3 Connect</b>Designed so animals can move pod to pod under cover (not yet tested)</div>
-      <div class="step"><b>4 Monitor</b>Concept app with sample data</div>
+      <div class="step"><b>1 Map</b>Canopy maps show the gap between the reserves.</div>
+      <div class="step"><b>2 Plant</b>Residents and schools add pods along the verge.</div>
+      <div class="step"><b>3 Connect</b>Designed so animals can move pod to pod under cover (not yet tested).</div>
+      <div class="step"><b>4 Monitor</b>A concept app with sample data shows the pods.</div>
     </div>
-    <p class="note reveal">Filament cost is about $4.08 per pod set (slicer estimate at $20/kg).</p>
+    <p class="note reveal">A pod set costs about $4.08 in filament (slicer estimate at $20/kg).</p>
+  </section>
+
+  <section class="panel" data-s="pod">
+    <p class="chapter reveal">03 - A SINGLE POD</p>
+    <h2 class="reveal">Every pod is a small habitat</h2>
+    <p class="reveal">Each pod has a roof for shade, plants and rocks for cover, and a water spot. Pods sit in a row so each one can be reached from the last.</p>
+    <figure class="shot reveal"><img src="img/pod_iso.png" alt="Close-up of one VergeLink pod with plants and roof"><figcaption>One pod from the V4 design</figcaption></figure>
+    <figure class="shot reveal"><img src="img/pod_top.png" alt="Top view of one pod showing its layout"><figcaption>Top view of the same pod</figcaption></figure>
+  </section>
+
+  <section class="panel dark" data-s="model">
+    <p class="chapter reveal">04 - THE FINAL MODEL</p>
+    <h2 class="reveal">Pods, a driveway and a corner</h2>
+    <p class="reveal">The final chain has a pod with a tree, a crossing where a driveway cuts the verge, and a 60-degree corner. Each one answered a problem we found while we designed.</p>
+    <figure class="shot reveal"><img src="img/final_labelled.png" alt="Final VergeLink model with labels for pod and tree, driveway crossing and 60 degree corner"><figcaption>The final model, labelled</figcaption></figure>
+    <div class="grid2 reveal">
+      <figure class="shot"><img src="img/driveway_top.png" alt="Driveway crossing close-up"><figcaption>Driveway crossing</figcaption></figure>
+      <figure class="shot"><img src="img/corner_top.png" alt="60 degree corner close-up"><figcaption>60-degree corner</figcaption></figure>
+    </div>
   </section>
 
   <section class="panel" data-s="progress">
-    <h2 class="reveal">How it grew</h2>
-    <p class="reveal">Our design went through four versions. The final chain has a pod with tree, a driveway crossing and a 60-degree corner.</p>
-    <div class="rail reveal" id="rail"><i style="left:0%"></i><i style="left:33%"></i><i style="left:66%"></i><i style="left:100%"></i></div>
+    <p class="chapter reveal">05 - HOW IT GREW</p>
+    <h2 class="reveal">Four versions to get here</h2>
+    <p class="reveal">Each version changed after testing and feedback. V3 was printed and painted so it could be told apart from the other versions. V4 is the final chain.</p>
+    <div class="rail reveal"><i style="left:0%"></i><i style="left:33%"></i><i style="left:66%"></i><i style="left:100%"></i></div>
     <div class="stats reveal" style="justify-content:space-between">
       <div class="stat"><b>V1</b>earlier prototype</div>
       <div class="stat"><b>V2</b>earlier prototype</div>
       <div class="stat"><b>V3</b>printed and painted</div>
       <div class="stat"><b>V4</b>final chain</div>
     </div>
+  </section>
+
+  <section class="panel dark" data-s="water">
+    <p class="chapter reveal">06 - TESTING</p>
+    <h2 class="reveal">Does shade hold water?</h2>
+    <p class="reveal">A friend tracked water in a dish for 7 days, in full sun and in part shade. Full sun dried out by day 3. Part shade still had water on day 3 and dried out by day 6.</p>
+    <p class="reveal">Full sun dried a little slower than our prediction. Part shade held water much longer than we predicted, so shade mattered more than we expected. See the Testing tab for the full table.</p>
   </section>
 </div>
 
