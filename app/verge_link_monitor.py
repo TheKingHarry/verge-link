@@ -9,6 +9,7 @@ import ctypes
 import os
 import re
 import sys
+import queue
 import threading
 import tkinter as tk
 
@@ -93,8 +94,22 @@ class FlatButton(tk.Button):
 
 
 class App(tk.Tk):
+    def _post(self, fn):
+        """Called from worker threads: hand the UI update to the main thread."""
+        self._ui_q.put(fn)
+
+    def _drain(self):
+        try:
+            while True:
+                self._ui_q.get_nowait()()
+        except queue.Empty:
+            pass
+        self.after(50, self._drain)
+
     def __init__(self):
         super().__init__()
+        self._ui_q = queue.Queue()
+        self.after(50, self._drain)
         self.title("VergeLink Monitor")
         self.iconname("VergeLink Monitor")
         icon = _icon_path()
@@ -250,7 +265,7 @@ class App(tk.Tk):
 
     # ---- Bluetooth ------------------------------------------------------
     def _set_status(self, text):
-        self.after(0, lambda: self.status.configure(text=text))
+        self._post(lambda: self.status.configure(text=text))
 
     def _scan(self):
         if not BLE_OK:
@@ -265,10 +280,10 @@ class App(tk.Tk):
             try:
                 found = asyncio.run(BleakScanner.discover(timeout=6.0))
                 items = [(d.name or "Unnamed device", d.address) for d in found]
-                self.after(0, lambda: self._scan_done(items))
+                self._post(lambda: self._scan_done(items))
             except Exception as exc:
                 msg = str(exc)
-                self.after(0, lambda: self._scan_failed(msg))
+                self._post(lambda: self._scan_failed(msg))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -301,7 +316,7 @@ class App(tk.Tk):
                 msg = f"Reached {name}. Camera setup is not built yet." if ok else f"Could not reach {name}."
             except Exception as exc:
                 msg = f"Connection failed: {exc}"
-            self.after(0, lambda: (self._set_status(msg), self.pair_btn.set_enabled(True)))
+            self._post(lambda: (self._set_status(msg), self.pair_btn.set_enabled(True)))
 
         threading.Thread(target=worker, daemon=True).start()
 
