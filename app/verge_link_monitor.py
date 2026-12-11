@@ -225,7 +225,7 @@ class App(tk.Tk):
                  fg=WARN, font=(FONT, 9, "bold"), anchor="w").pack(fill="x", pady=(2, 0))
         steps = ("1.  Turn the camera on and put it in pairing mode.\n"
                  "2.  Press Scan. Nearby devices appear below.\n"
-                 "3.  Select your camera and press Pair.")
+                 "3.  Select a device and press Pair to check it can be reached.")
         tk.Label(inner, text=steps, bg=CARD, fg=INK, font=(FONT, 10), justify="left",
                  anchor="w").pack(fill="x", pady=(8, 14))
 
