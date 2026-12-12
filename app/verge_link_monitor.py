@@ -12,6 +12,7 @@ import sys
 import queue
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -23,6 +24,27 @@ try:
     BLE_OK = True
 except Exception:
     BLE_OK = False
+
+# Scalable fonts: every font is a named Font object, so one call resizes all text.
+_FONTS = {}
+_FONT_SCALE = [1.0]
+
+
+def F(size, bold=False):
+    key = (size, bold)
+    if key not in _FONTS:
+        _FONTS[key] = (size, tkfont.Font(family=FONT, size=round(size * _FONT_SCALE[0]),
+                                         weight="bold" if bold else "normal"))
+    return _FONTS[key][1]
+
+
+def set_font_scale(scale):
+    if abs(scale - _FONT_SCALE[0]) < 0.02:
+        return
+    _FONT_SCALE[0] = scale
+    for (size, bold), (base, f) in _FONTS.items():
+        f.configure(size=max(7, round(base * scale)))
+
 
 # Same palette as the website
 DK = "#2f3a12"
@@ -81,7 +103,7 @@ class FlatButton(tk.Button):
     def __init__(self, parent, text, command, primary=False):
         self._primary = primary
         bg, fg = (DK, LIME) if primary else (CARD, DK)
-        super().__init__(parent, text=text, command=command, font=(FONT, 10, "bold"),
+        super().__init__(parent, text=text, command=command, font=F(10, True),
                          bg=bg, fg=fg, activebackground=MID if primary else LINE,
                          activeforeground=LIME if primary else DK, disabledforeground="#a5b08a",
                          relief="flat", bd=0, highlightthickness=0, padx=18, pady=8, cursor="hand2")
@@ -118,17 +140,18 @@ class App(tk.Tk):
                 self.iconbitmap(icon)
             except tk.TclError:
                 pass
-        self.geometry("780x540")
-        self.minsize(660, 460)
+        self.minsize(640, 480)
+        self._start_maximized()
+        self.bind("<Configure>", self._on_resize)
         self.configure(bg=BG)
 
         # Header bar
         header = tk.Frame(self, bg=DK, height=64)
         header.pack(fill="x")
         header.pack_propagate(False)
-        tk.Label(header, text="VergeLink", bg=DK, fg=LIME, font=(FONT, 16, "bold")).pack(side="left", padx=24)
-        tk.Label(header, text="Monitor", bg=DK, fg="#c9d99a", font=(FONT, 11)).pack(side="left", pady=(4, 0))
-        tk.Label(header, text="SAMPLE DATA", bg=DK, fg="#c9d99a", font=(FONT, 8, "bold")).pack(side="right", padx=24)
+        tk.Label(header, text="VergeLink", bg=DK, fg=LIME, font=F(16, True)).pack(side="left", padx=24)
+        tk.Label(header, text="Monitor", bg=DK, fg="#c9d99a", font=F(11)).pack(side="left", pady=(4, 0))
+        tk.Label(header, text="SAMPLE DATA", bg=DK, fg="#c9d99a", font=F(8, True)).pack(side="right", padx=24)
 
         # Tab bar
         self.tab_bar = tk.Frame(self, bg=BG)
@@ -144,14 +167,14 @@ class App(tk.Tk):
         self._show("Pods")
 
         footer = tk.Label(self, text="Concept demo. Not connected to any real pod.",
-                          bg=BG, fg=SOFT, font=(FONT, 9))
+                          bg=BG, fg=SOFT, font=F(9))
         footer.pack(side="bottom", pady=12)
 
     # ---- tabs -----------------------------------------------------------
     def _add_tab(self, name, builder):
         holder = tk.Frame(self.tab_bar, bg=BG)
         holder.pack(side="left", padx=(0, 22))
-        btn = tk.Button(holder, text=name, font=(FONT, 10, "bold"), bg=BG, fg=SOFT,
+        btn = tk.Button(holder, text=name, font=F(10, True), bg=BG, fg=SOFT,
                         activebackground=BG, activeforeground=DK, relief="flat", bd=0,
                         highlightthickness=0, padx=2, pady=6, cursor="hand2",
                         command=lambda n=name: self._show(n))
@@ -173,6 +196,45 @@ class App(tk.Tk):
             btn.configure(fg=DK if active else SOFT)
             bar.configure(bg=LIME if active else BG)
 
+    def _on_resize(self, event):
+        # Text grows and shrinks with the window: 1.0 at 1280 x 800.
+        if event.widget is self:
+            scale = min(event.width / 1280, event.height / 800)
+            set_font_scale(max(0.85, min(1.8, scale)))
+
+    def _start_maximized(self):
+        # Open at full size. Windows uses "zoomed"; Linux uses "-zoomed";
+        # anything else falls back to 90% of the screen, centred.
+        try:
+            self.state("zoomed")
+        except tk.TclError:
+            try:
+                self.attributes("-zoomed", True)
+            except tk.TclError:
+                sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+                self.geometry(f"{int(sw * 0.9)}x{int(sh * 0.9)}+{int(sw * 0.05)}+{int(sh * 0.05)}")
+
+    def _draw_bar(self, canvas, pct):
+        canvas.delete("all")
+        w = canvas.winfo_width()
+        canvas.create_rectangle(0, 0, int(w * pct / 100), 10, fill=MID, width=0)
+
+    def _draw_map(self, canvas, w, h):
+        # Draw the sample map in a 680 x 260 layout, scaled to the canvas size.
+        canvas.delete("all")
+        sx, sy = w / 680, h / 260
+        X = lambda x: x * sx
+        Y = lambda y: y * sy
+        canvas.create_rectangle(X(20), Y(40), X(230), Y(220), fill="#e9f1d2", outline="")
+        canvas.create_rectangle(X(450), Y(40), X(660), Y(220), fill="#e9f1d2", outline="")
+        canvas.create_text(X(125), Y(200), text="Reserve A", fill=DK, font=F(10, True))
+        canvas.create_text(X(555), Y(200), text="Reserve B", fill=DK, font=F(10, True))
+        canvas.create_line(X(230), Y(130), X(450), Y(130), fill=MID, width=2, dash=(6, 4))
+        spots = [(250, 130), (300, 130), (350, 130), (400, 130)]
+        for (pod_id, *_), (x, y) in zip(SAMPLE_PODS, spots):
+            canvas.create_oval(X(x) - 14, Y(y) - 14, X(x) + 14, Y(y) + 14, fill=DK, outline="")
+            canvas.create_text(X(x), Y(y), text=pod_id, fill=LIME, font=F(8, True))
+
     def _card(self, parent, pad=20):
         outer = tk.Frame(parent, bg=LINE, padx=1, pady=1)
         inner = tk.Frame(outer, bg=CARD, padx=pad, pady=pad)
@@ -183,65 +245,79 @@ class App(tk.Tk):
     def _pods_page(self, page):
         outer, inner = self._card(page)
         outer.pack(fill="both", expand=True, pady=16)
-        tk.Label(inner, text="Your pods", bg=CARD, fg=DK, font=(FONT, 13, "bold"), anchor="w").pack(fill="x")
-        tk.Label(inner, text="Water left and sightings are sample values.", bg=CARD, fg=SOFT,
-                 font=(FONT, 9), anchor="w").pack(fill="x", pady=(2, 14))
-        for pod_id, site, status, water, sightings in SAMPLE_PODS:
-            row = tk.Frame(inner, bg=CARD)
-            row.pack(fill="x", pady=6)
-            tk.Label(row, text=pod_id, bg=CARD, fg=DK, font=(FONT, 11, "bold"), width=4, anchor="w").pack(side="left")
-            tk.Label(row, text=site, bg=CARD, fg=INK, font=(FONT, 10), width=24, anchor="w").pack(side="left")
+        tk.Label(inner, text="Your pods", bg=CARD, fg=DK, font=F(16, True), anchor="w").pack(fill="x")
+        tk.Label(inner, text="Sample values only. Real pods are not installed yet.", bg=CARD, fg=SOFT,
+                 font=F(10), anchor="w").pack(fill="x", pady=(2, 16))
+
+        stats = tk.Frame(inner, bg=CARD)
+        stats.pack(fill="x", pady=(0, 20))
+        online = sum(1 for pod in SAMPLE_PODS if pod[2] == "OK")
+        avg = round(sum(_percent(pod[3]) for pod in SAMPLE_PODS) / len(SAMPLE_PODS))
+        sightings = sum(int(pod[4]) for pod in SAMPLE_PODS)
+        for value, label in [(f"{online} of {len(SAMPLE_PODS)}", "Pods OK"),
+                             (f"{avg}%", "Average water left (sample)"),
+                             (str(sightings), "Sightings (sample)")]:
+            box = tk.Frame(stats, bg=BG, padx=20, pady=14)
+            box.pack(side="left", padx=(0, 14), fill="y")
+            tk.Label(box, text=value, bg=BG, fg=DK, font=F(26, True)).pack(anchor="w")
+            tk.Label(box, text=label, bg=BG, fg=SOFT, font=F(10)).pack(anchor="w")
+
+        grid = tk.Frame(inner, bg=CARD)
+        grid.pack(fill="both", expand=True)
+        grid.columnconfigure(2, weight=1)
+        for col, title in enumerate(["POD", "SITE", "WATER LEFT", "", "STATUS"]):
+            tk.Label(grid, text=title, bg=CARD, fg=SOFT, font=F(9, True), anchor="w").grid(
+                row=0, column=col, sticky="we", padx=(0, 14), pady=(0, 8))
+        for r, (pod_id, site, status, water, sightings) in enumerate(SAMPLE_PODS, start=1):
             pct = _percent(water)
-            bar = tk.Canvas(row, width=170, height=8, bg=LINE, highlightthickness=0, bd=0)
-            bar.pack(side="left", padx=(8, 8))
-            bar.create_rectangle(0, 0, int(170 * pct / 100), 8, fill=MID, width=0)
-            tk.Label(row, text=f"{pct}%", bg=CARD, fg=SOFT, font=(FONT, 9), width=5, anchor="w").pack(side="left")
-            tk.Label(row, text=status, bg=CARD, fg=(MID if status == "OK" else WARN),
-                     font=(FONT, 9, "bold")).pack(side="right")
+            tk.Frame(grid, bg=LINE, height=1).grid(row=2 * r - 1, column=0, columnspan=5, sticky="we")
+            tk.Label(grid, text=pod_id, bg=CARD, fg=DK, font=F(13, True), anchor="w").grid(
+                row=2 * r, column=0, sticky="we", padx=(0, 14), pady=12)
+            tk.Label(grid, text=site, bg=CARD, fg=INK, font=F(12), anchor="w").grid(
+                row=2 * r, column=1, sticky="we", padx=(0, 14), pady=12)
+            bar = tk.Canvas(grid, height=10, bg=LINE, highlightthickness=0, bd=0)
+            bar.grid(row=2 * r, column=2, sticky="we", padx=(0, 14), pady=12)
+            bar.bind("<Configure>", lambda e, c=bar, p=pct: self._draw_bar(c, p))
+            tk.Label(grid, text=f"{pct}%", bg=CARD, fg=SOFT, font=F(11), anchor="w").grid(
+                row=2 * r, column=3, sticky="w", padx=(0, 14), pady=12)
+            tk.Label(grid, text=status, bg=CARD, fg=(MID if status == "OK" else WARN),
+                     font=F(11, True), anchor="e").grid(row=2 * r, column=4, sticky="e", pady=12)
 
     def _map_page(self, page):
         outer, inner = self._card(page)
         outer.pack(fill="both", expand=True, pady=16)
-        tk.Label(inner, text="Verge map", bg=CARD, fg=DK, font=(FONT, 13, "bold"), anchor="w").pack(fill="x")
+        tk.Label(inner, text="Verge map", bg=CARD, fg=DK, font=F(13, True), anchor="w").pack(fill="x")
         tk.Label(inner, text="Sample layout, not a real survey.", bg=CARD, fg=SOFT,
-                 font=(FONT, 9), anchor="w").pack(fill="x", pady=(2, 10))
-        canvas = tk.Canvas(inner, width=680, height=260, bg=CARD, highlightthickness=0, bd=0)
+                 font=F(9), anchor="w").pack(fill="x", pady=(2, 10))
+        canvas = tk.Canvas(inner, bg=CARD, highlightthickness=0, bd=0)
         canvas.pack(fill="both", expand=True)
-        canvas.create_rectangle(20, 40, 230, 220, fill="#e9f1d2", outline="")
-        canvas.create_rectangle(450, 40, 660, 220, fill="#e9f1d2", outline="")
-        canvas.create_text(125, 200, text="Reserve A", fill=DK, font=(FONT, 10, "bold"))
-        canvas.create_text(555, 200, text="Reserve B", fill=DK, font=(FONT, 10, "bold"))
-        canvas.create_line(230, 130, 450, 130, fill=MID, width=2, dash=(6, 4))
-        spots = [(250, 130), (300, 130), (350, 130), (400, 130)]
-        for (pod_id, *_), (x, y) in zip(SAMPLE_PODS, spots):
-            canvas.create_oval(x - 14, y - 14, x + 14, y + 14, fill=DK, outline="")
-            canvas.create_text(x, y, text=pod_id, fill=LIME, font=(FONT, 8, "bold"))
+        canvas.bind("<Configure>", lambda e: self._draw_map(canvas, e.width, e.height))
 
     def _alerts_page(self, page):
         outer, inner = self._card(page)
         outer.pack(fill="both", expand=True, pady=16)
-        tk.Label(inner, text="Alerts", bg=CARD, fg=DK, font=(FONT, 13, "bold"), anchor="w").pack(fill="x")
+        tk.Label(inner, text="Alerts", bg=CARD, fg=DK, font=F(13, True), anchor="w").pack(fill="x")
         tk.Label(inner, text="Sample alerts, not generated from real pods.", bg=CARD, fg=SOFT,
-                 font=(FONT, 9), anchor="w").pack(fill="x", pady=(2, 14))
+                 font=F(9), anchor="w").pack(fill="x", pady=(2, 14))
         for text, colour in ALERTS:
             row = tk.Frame(inner, bg=CARD)
             row.pack(fill="x", pady=6)
             dot = tk.Canvas(row, width=12, height=12, bg=CARD, highlightthickness=0, bd=0)
             dot.pack(side="left", padx=(0, 12))
             dot.create_oval(1, 1, 11, 11, fill=colour, outline="")
-            tk.Label(row, text=text, bg=CARD, fg=INK, font=(FONT, 11), anchor="w").pack(side="left")
+            tk.Label(row, text=text, bg=CARD, fg=INK, font=F(11), anchor="w").pack(side="left")
 
     def _camera_page(self, page):
         outer, inner = self._card(page)
         outer.pack(fill="both", expand=True, pady=16)
         tk.Label(inner, text="Add a camera over Bluetooth", bg=CARD, fg=DK,
-                 font=(FONT, 13, "bold"), anchor="w").pack(fill="x")
+                 font=F(13, True), anchor="w").pack(fill="x")
         tk.Label(inner, text="Camera setup is not built yet. Scanning only finds nearby devices.", bg=CARD,
-                 fg=WARN, font=(FONT, 9, "bold"), anchor="w").pack(fill="x", pady=(2, 0))
+                 fg=WARN, font=F(9, True), anchor="w").pack(fill="x", pady=(2, 0))
         steps = ("1.  Turn the camera on and put it in pairing mode.\n"
                  "2.  Press Scan. Nearby devices appear below.\n"
                  "3.  Select a device and press Pair to check it can be reached.")
-        tk.Label(inner, text=steps, bg=CARD, fg=INK, font=(FONT, 10), justify="left",
+        tk.Label(inner, text=steps, bg=CARD, fg=INK, font=F(10), justify="left",
                  anchor="w").pack(fill="x", pady=(8, 14))
 
         bar = tk.Frame(inner, bg=CARD)
@@ -252,7 +328,7 @@ class App(tk.Tk):
         self.pair_btn.pack(side="left", padx=10)
         self.pair_btn.set_enabled(False)
 
-        self.device_list = tk.Listbox(inner, height=6, font=(FONT, 10), bg=BG, fg=INK, bd=0,
+        self.device_list = tk.Listbox(inner, height=6, font=F(10), bg=BG, fg=INK, bd=0,
                                       highlightthickness=0, activestyle="none",
                                       selectbackground=LIME, selectforeground=DK)
         self.device_list.pack(fill="both", expand=True, pady=(14, 10))
@@ -260,7 +336,7 @@ class App(tk.Tk):
             bool(self.device_list.curselection())))
         self.devices = []
 
-        self.status = tk.Label(inner, text="Ready to scan.", bg=CARD, fg=SOFT, font=(FONT, 9), anchor="w")
+        self.status = tk.Label(inner, text="Ready to scan.", bg=CARD, fg=SOFT, font=F(9), anchor="w")
         self.status.pack(fill="x")
 
     # ---- Bluetooth ------------------------------------------------------
