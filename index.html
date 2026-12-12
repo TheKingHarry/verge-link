@@ -84,6 +84,7 @@
   <button data-v="design" role="tab" aria-selected="false">Design</button>
   <button data-v="testing" role="tab" aria-selected="false">Testing</button>
   <button data-v="app" role="tab" aria-selected="false">Get the app</button>
+  <button data-v="changelog" role="tab" aria-selected="false">Changelog</button>
 </nav>
 
 <!-- STORY: scroll animation -->
@@ -194,13 +195,48 @@
   <div class="tabbody">
     <h2>Get the app</h2>
     <div class="card">
-      <p>VergeLink Monitor is a concept app. It shows sample pod data only, because no real pods are installed yet.</p>
+      <p>VergeLink Monitor is a concept app. It shows sample pod data only, because no real pods are installed yet. It opens full screen, and the text scales with the window.</p>
       <p>
         <a class="btn" href="https://github.com/TheKingHarry/verge-link/releases/latest/download/VergeLinkMonitor.exe">Download for Windows</a>
         <a class="btn" href="https://github.com/TheKingHarry/verge-link/releases/latest/download/VergeLinkMonitor-Mac.zip">Download for Mac</a>
       </p>
       <p class="note"><b>Windows:</b> if Windows warns about an unknown app, click More info, then Run anyway.</p>
       <p class="note"><b>Mac:</b> unzip the file, then right-click VergeLinkMonitor and choose Open. Click Open again if asked.</p>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="changelog">
+  <div class="tabbody">
+    <h2>Changelog</h2>
+    <div class="card">
+      <h3>App: added</h3>
+      <ul>
+        <li>Opens full screen, and text scales with the window size</li>
+        <li>Pods page summary cards: pods OK, average water left, sightings (sample)</li>
+        <li>What&#39;s new tab, listing these changes</li>
+      </ul>
+      <h3>App: changed</h3>
+      <ul>
+        <li>Pods page is a table with aligned columns and status colours</li>
+        <li>Verge map and water bars resize with the window</li>
+        <li>Colours and layout match the website</li>
+      </ul>
+      <h3>App: fixed</h3>
+      <ul>
+        <li>Background scanning updates the window on the main thread</li>
+        <li>Pairing step says Pair only checks the device can be reached</li>
+      </ul>
+      <h3>Website: added</h3>
+      <ul>
+        <li>Changelog tab</li>
+        <li>App section describes the sample data and full-screen app</li>
+      </ul>
+      <h3>Website: changed</h3>
+      <ul>
+        <li>Water test shows three teammates, three trials each, averaged</li>
+        <li>Driveway crossing is printed in ASA, our best material outdoors</li>
+      </ul>
     </div>
   </div>
 </div>

@@ -58,6 +58,14 @@ SOFT = "#6b7a4a"
 WARN = "#b7791f"
 FONT = "Segoe UI"
 
+CHANGES = [
+    ('App: added', ['Opens full screen, and text scales with the window size', 'Pods page summary cards: pods OK, average water left, sightings (sample)', "What's new tab, listing these changes"]),
+    ('App: changed', ['Pods page is a table with aligned columns and status colours', 'Verge map and water bars resize with the window', 'Colours and layout match the website']),
+    ('App: fixed', ['Background scanning updates the window on the main thread', 'Pairing step says Pair only checks the device can be reached']),
+    ('Website: added', ['Changelog tab', 'App section describes the sample data and full-screen app']),
+    ('Website: changed', ['Water test shows three teammates, three trials each, averaged', 'Driveway crossing is printed in ASA, our best material outdoors']),
+]
+
 SAMPLE_PODS = [
     ("P1", "Verge near Reserve A", "OK", "Sample: 60%", "0"),
     ("P2", "Driveway crossing", "Check", "Sample: 35%", "1"),
@@ -162,7 +170,7 @@ class App(tk.Tk):
         self.page_host.pack(fill="both", expand=True, padx=24, pady=(8, 0))
 
         for name, builder in [("Pods", self._pods_page), ("Map", self._map_page),
-                              ("Alerts", self._alerts_page), ("Add camera", self._camera_page)]:
+                              ("Alerts", self._alerts_page), ("Add camera", self._camera_page), ("What's new", self._changes_page)]:
             self._add_tab(name, builder)
         self._show("Pods")
 
@@ -282,6 +290,15 @@ class App(tk.Tk):
                 row=2 * r, column=3, sticky="w", padx=(0, 14), pady=12)
             tk.Label(grid, text=status, bg=CARD, fg=(MID if status == "OK" else WARN),
                      font=F(11, True), anchor="e").grid(row=2 * r, column=4, sticky="e", pady=12)
+
+    def _changes_page(self, page):
+        outer, inner = self._card(page)
+        outer.pack(fill="both", expand=True, pady=16)
+        tk.Label(inner, text="What's new", bg=CARD, fg=DK, font=F(16, True), anchor="w").pack(fill="x")
+        for heading, items in CHANGES:
+            tk.Label(inner, text=heading, bg=CARD, fg=MID, font=F(12, True), anchor="w").pack(fill="x", pady=(14, 4))
+            for item in items:
+                tk.Label(inner, text="\u2022  " + item, bg=CARD, fg=INK, font=F(11), anchor="w").pack(fill="x", pady=1)
 
     def _map_page(self, page):
         outer, inner = self._card(page)
